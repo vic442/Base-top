@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title TheFirstTop
+ * @dev A registry for the 'Top' players or assets on the Base network.
+ */
+contract BaseTop is Ownable {
+    struct TopEntry {
+        address user;
+        string label;
+        uint256 score;
+    }
+
+    // The current 'Top' entry
+    TopEntry public currentTop;
+    
+    event NewTop(address indexed user, string label, uint256 score);
+
+    constructor() Ownable(msg.sender) {}
+
+    /**
+     * @notice Challenge for the 'Top' spot. 
+     * You must have a higher score than the current leader.
+     */
+    function challengeTop(string memory _label, uint256 _score) external {
+        require(_score > currentTop.score, "Score must be higher than current Top");
+
+        currentTop = TopEntry({
+            user: msg.sender,
+            label: _label,
+            score: _score
+        });
+
+        emit NewTop(msg.sender, _label, _score);
+    }
+
+    /**
+     * @dev View function to see who is currently at the top.
+     */
+    function whoIsTop() public view returns (address, string memory, uint256) {
+        return (currentTop.user, currentTop.label, currentTop.score);
+    }
+}
